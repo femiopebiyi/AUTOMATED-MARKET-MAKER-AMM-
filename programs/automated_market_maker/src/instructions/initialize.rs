@@ -28,8 +28,9 @@ pub struct Initialize<'info> {
     pub mint_a: InterfaceAccount<'info, Mint>,
 
     #[account(
-        mint::token_program = token_program
-    )]
+    mint::token_program = token_program,
+    constraint = mint_a.key() != mint_b.key() @ AmmError::SameMint
+)]
     pub mint_b: InterfaceAccount<'info, Mint>,
 
     #[account(
@@ -45,8 +46,7 @@ pub struct Initialize<'info> {
     pub lp_mint: InterfaceAccount<'info, Mint>,
 
     #[account(
-        init,
-        payer = owner,
+        mut,
         associated_token::mint = mint_a,
         associated_token::authority = pool,
         associated_token::token_program = token_program
@@ -54,8 +54,7 @@ pub struct Initialize<'info> {
     pub vault_a: InterfaceAccount<'info, TokenAccount>,
 
     #[account(
-        init,
-        payer = owner,
+        mut,
         associated_token::mint = mint_b,
         associated_token::authority = pool,
         associated_token::token_program = token_program
@@ -70,7 +69,6 @@ pub struct Initialize<'info> {
 impl<'info> Initialize<'info> {
     pub fn initialize(&mut self, seed: u64, fee_bps: u16, bumps: &InitializeBumps) -> Result<()> {
         require!(fee_bps < 10_000, AmmError::InvalidFee);
-        require_keys_neq!(self.mint_a.key(), self.mint_b.key(), AmmError::SameMint);
 
         self.pool.set_inner(Pool {
             seed,

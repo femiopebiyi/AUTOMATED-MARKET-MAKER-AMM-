@@ -12,7 +12,7 @@ automated_market_maker = "AviqpzFyHcRgqMzeLPd5UmfJbKtvsZMxngCQvrNDxyuj"
 url = "https://api.apr.dev"
 
 [provider]
-cluster = "https://devnet.helius-rpc.com/?api-key=da92991b-a93e-4fba-b276-80449f95122a"
+cluster = "devnet"
 wallet = "~/.config/solana/id.json"
 
 

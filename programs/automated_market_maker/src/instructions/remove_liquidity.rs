@@ -27,10 +27,10 @@ pub struct RemoveLiquidity<'info> {
         mint::token_program = token_program,
         constraint = lp_mint.key() == pool.lp_mint @ AmmError::InvalidLPMint,
     )]
-    pub lp_mint: InterfaceAccount<'info, Mint>,
+    pub lp_mint: Box<InterfaceAccount<'info, Mint>>,
 
-    pub mint_a: InterfaceAccount<'info, Mint>,
-    pub mint_b: InterfaceAccount<'info, Mint>,
+    pub mint_a: Box<InterfaceAccount<'info, Mint>>,
+    pub mint_b: Box<InterfaceAccount<'info, Mint>>,
 
     #[account(
         mut,
@@ -38,7 +38,7 @@ pub struct RemoveLiquidity<'info> {
         associated_token::authority = pool,
         associated_token::token_program = token_program,
     )]
-    pub vault_a: InterfaceAccount<'info, TokenAccount>,
+    pub vault_a: Box<InterfaceAccount<'info, TokenAccount>>,
 
     #[account(
         mut,
@@ -46,7 +46,7 @@ pub struct RemoveLiquidity<'info> {
         associated_token::authority = pool,
         associated_token::token_program = token_program,
     )]
-    pub vault_b: InterfaceAccount<'info, TokenAccount>,
+    pub vault_b: Box<InterfaceAccount<'info, TokenAccount>>,
 
     // init_if_needed — user may not have token accounts for underlying tokens
     #[account(
@@ -56,7 +56,7 @@ pub struct RemoveLiquidity<'info> {
         associated_token::authority = user,
         associated_token::token_program = token_program,
     )]
-    pub user_ata_a: InterfaceAccount<'info, TokenAccount>,
+    pub user_ata_a: Box<InterfaceAccount<'info, TokenAccount>>,
 
     #[account(
         init_if_needed,
@@ -65,7 +65,7 @@ pub struct RemoveLiquidity<'info> {
         associated_token::authority = user,
         associated_token::token_program = token_program,
     )]
-    pub user_ata_b: InterfaceAccount<'info, TokenAccount>,
+    pub user_ata_b: Box<InterfaceAccount<'info, TokenAccount>>,
 
     // mut only — must already exist to have LP tokens to burn
     #[account(
@@ -74,7 +74,7 @@ pub struct RemoveLiquidity<'info> {
         associated_token::authority = user,
         associated_token::token_program = token_program,
     )]
-    pub user_ata_lp: InterfaceAccount<'info, TokenAccount>,
+    pub user_ata_lp: Box<InterfaceAccount<'info, TokenAccount>>,
 
     pub associated_token_program: Program<'info, AssociatedToken>,
     pub token_program: Interface<'info, TokenInterface>,

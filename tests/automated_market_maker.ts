@@ -65,7 +65,7 @@ describe("automated_market_maker", () => {
   let userAtaB: PublicKey;
   let userAtaLp: PublicKey;
 
-  const SEED = new BN(42);
+  const SEED = new BN(Math.floor(Math.random() * 1_000_000));
   const FEE_BPS = 30;
 
   before("create mints and fund user", async () => {
@@ -82,6 +82,7 @@ describe("automated_market_maker", () => {
       program.programId
     );
 
+    // Create vaults with allowOwnerOffCurve = true — pool is a PDA (off-curve)
     vaultA = (await getOrCreateAssociatedTokenAccount(
       provider.connection, wallet.payer, mintA, pool, true
     )).address;
@@ -135,13 +136,22 @@ describe("automated_market_maker", () => {
     });
 
     it("rejects same mint for A and B", async () => {
+      const badSeed = new BN(Math.floor(Math.random() * 1_000_000));
+      const [badPool] = PublicKey.findProgramAddressSync(
+        [Buffer.from("pool"), wallet.publicKey.toBuffer(), badSeed.toArrayLike(Buffer, "le", 8)],
+        program.programId
+      );
+      // pre-create vaults for this pool — both use mintA since we're testing same mint
+      await getOrCreateAssociatedTokenAccount(provider.connection, wallet.payer, mintA, badPool, true);
+      await getOrCreateAssociatedTokenAccount(provider.connection, wallet.payer, mintA, badPool, true);
+
       await assertFails(
         program.methods
-          .initialize(new BN(99), FEE_BPS)
+          .initialize(badSeed, FEE_BPS)
           .accounts({
             owner: wallet.publicKey,
             mintA,
-            mintB: mintA, // same as mintA
+            mintB: mintA,
             tokenProgram: TOKEN_PROGRAM_ID,
           })
           .rpc(),
@@ -149,10 +159,20 @@ describe("automated_market_maker", () => {
       );
     });
 
+
     it("rejects fee_bps >= 10000", async () => {
+      const badSeed = new BN(Math.floor(Math.random() * 1_000_000));
+      const [badPool] = PublicKey.findProgramAddressSync(
+        [Buffer.from("pool"), wallet.publicKey.toBuffer(), badSeed.toArrayLike(Buffer, "le", 8)],
+        program.programId
+      );
+      // pre-create vaults for this pool
+      await getOrCreateAssociatedTokenAccount(provider.connection, wallet.payer, mintA, badPool, true);
+      await getOrCreateAssociatedTokenAccount(provider.connection, wallet.payer, mintB, badPool, true);
+
       await assertFails(
         program.methods
-          .initialize(new BN(100), 10_000)
+          .initialize(badSeed, 10_000)
           .accounts({
             owner: wallet.publicKey,
             mintA,
