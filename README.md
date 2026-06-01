@@ -1,4 +1,4 @@
-# Solana Automated Market Maker (AMM)
+# Solana Automated Market Maker (AMM) TESTING
 
 A constant product automated market maker built on Solana using the Anchor framework. Liquidity providers deposit token pairs into pools and earn fees on every swap. Traders swap between tokens at prices determined entirely by the pool's reserve ratio, with no order book and no oracle.
 
